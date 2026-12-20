@@ -5,8 +5,7 @@ CREATE TABLE users (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    password_hash VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
 
 
@@ -18,9 +17,6 @@ CREATE TABLE wallets (
     opening_balance BIGINT NOT NULL DEFAULT 0,
 
     UNIQUE KEY uq_wallet_user_id (user_id, id),
-
-    CONSTRAINT chk_wallet_balance
-        CHECK (opening_balance >= 0),
 
     CONSTRAINT fk_wallet_user
         FOREIGN KEY (user_id)
