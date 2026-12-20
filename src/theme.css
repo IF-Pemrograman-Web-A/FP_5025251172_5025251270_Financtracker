@@ -1,0 +1,291 @@
+:root {
+    --background: #f5f6f3;
+    --white: #ffffff;
+    --text: #25332d;
+    --muted: #78847e;
+    --primary: #315f4e;
+    --soft-green: #deede4;
+    --soft-yellow: #fff0d8;
+    --soft-blue: #e3eef7;
+    --soft-purple: #f1e5f6;
+    --soft-brown: #f3e8dd;
+    --income: #31875c;
+    --expense: #ba665a;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background: var(--background);
+}
+
+.app-shell {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            ellipse 340px 250px at -4% 20%,
+            rgba(169, 214, 248, 0.35),
+            rgba(169, 214, 248, 0.12) 55%,
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 145px 100px at 15% 4%,
+            rgba(189, 221, 255, 0.15),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 260px 185px at 46% 14%,
+            rgba(255, 184, 215, 0.32),
+            rgba(255, 184, 215, 0.10) 55%,
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 290px 200px at 94% 3%,
+            rgba(255, 232, 170, 0.30),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 220px 300px at 103% 59%,
+            rgba(250, 182, 217, 0.32),
+            rgba(250, 182, 217, 0.08) 60%,
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 210px 240px at -2% 82%,
+            rgba(255, 224, 158, 0.25),
+            transparent 100%
+        ),
+        radial-gradient(
+            ellipse 320px 150px at 62% 103%,
+            rgba(169, 214, 248, 0.30),
+            transparent 100%
+        ),
+        #ffffff;
+}
+
+/* Header */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #e8ece8;
+    box-shadow: 0 2px 12px rgba(40, 45, 55, 0.04);
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: auto;
+    padding: 12px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #fae8de;
+    color: #9c6550;
+    font-size: 22px;
+}
+
+.app-navigation {
+    display: flex;
+    gap: 26px;
+}
+
+.app-navigation a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.app-navigation a:hover {
+    color: var(--primary);
+}
+
+/* Main content */
+
+.app-content {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 30px;
+}
+
+.page-heading {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.page-description {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* Financial cards */
+
+.finance-card {
+    background: var(--white);
+    border-radius: 22px;
+    padding: 24px;
+    height: 100%;
+    border: 1px solid rgba(40, 45, 55, 0.07);
+    box-shadow:
+        0 2px 6px rgba(40, 45, 55, 0.04),
+        0 10px 30px rgba(40, 45, 55, 0.09);
+}
+
+.balance-card {
+    background: var(--white);
+}
+
+.card-label {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.card-amount {
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.section-heading {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* Wallet and transaction items */
+
+.finance-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0;
+}
+
+.finance-item + .finance-item {
+    border-top: 1px solid #eff1ef;
+}
+
+.item-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 20px;
+}
+
+.item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.item-description {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.item-amount {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Icon colors */
+
+.icon-green {
+    background: var(--soft-green);
+    color: #528167;
+}
+
+.icon-yellow {
+    background: var(--soft-yellow);
+    color: #b78b42;
+}
+
+.icon-blue {
+    background: var(--soft-blue);
+    color: #648ead;
+}
+
+.icon-purple {
+    background: var(--soft-purple);
+    color: #9875ae;
+}
+
+.icon-pink {
+    background: #f8e2ea;
+    color: #b76f88;
+}
+
+.icon-brown {
+    background: var(--soft-brown);
+    color: #a7825e;
+}
+
+.income-text {
+    color: var(--income);
+}
+
+.expense-text {
+    color: var(--expense);
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 20px;
+    }
+
+    .app-navigation {
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .app-content {
+        padding: 24px 16px;
+    }
+
+    .finance-card {
+        padding: 20px;
+    }
+
+    .page-heading {
+        font-size: 26px;
+    }
+}
