@@ -291,7 +291,6 @@ body {
 }
 
 /* Transaction dialog */
-
 .tx-dialog {
     width: min(92vw, 540px);
     max-height: 90vh;
@@ -396,7 +395,6 @@ body {
 }
 
 /* Login Page */
-
 .login-page {
     min-height: 100vh;
     display: flex;
@@ -483,7 +481,6 @@ body {
 }
 
 /* Wallet Cards */
-
 .wallet-card {
     display: flex;
     flex-direction: column;
@@ -526,7 +523,6 @@ body {
 }
 
 /* Wallet Modal */
-
 .wallet-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -563,8 +559,26 @@ body {
     }
 }
 
-/* Wallet list layout */
+/* Category Form */
+.category-icon-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 14px;
+}
 
+.category-icon-preview i {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--soft-purple);
+    color: #9875ae;
+    font-size: 20px;
+  
+/* Wallet list layout */
 .wallet-section-header {
     display: flex;
     justify-content: space-between;
@@ -638,7 +652,6 @@ body {
 }
 
 /* Dashboard scrollable lists */
-
 .dashboard-card-header,
 .wallet-section-header {
     min-height: 38px;

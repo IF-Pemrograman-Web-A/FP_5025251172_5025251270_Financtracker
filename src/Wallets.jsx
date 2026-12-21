@@ -42,12 +42,13 @@ function Wallets({ onBalanceChange, refreshKey = 0 }) {
     const [deleteTarget, setDeleteTarget] = useState(null);
 
     const loadWallets = useCallback(async () => {
-        setError('');
-
         try {
             const response = await apiRequest('/wallets.php');
             const data = response.wallets || [];
+
+            setError('');
             setWallets(data);
+
             onBalanceChange(
                 data.reduce((total, wallet) => total + Number(wallet.balance), 0)
             );
@@ -56,7 +57,7 @@ function Wallets({ onBalanceChange, refreshKey = 0 }) {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [onBalanceChange]);
 
     useEffect(() => {
         loadWallets();

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import Layout from './Layout.jsx';
 import Login from './Login.jsx';
-import { useSession } from './Session.jsx';
+import { useSession } from './useSession.js';
 import { Loading } from './Feedback.jsx';
 import Wallets from './Wallets.jsx';
 import TxDialog from './TxDialog.jsx';
 import History from './History.jsx';
 import { formatRupiah } from './rupiah.js';
 import { apiRequest } from './api.js';
+import Categories from './Categories.jsx';
 
 function App() {
   const { user, loading, logout } = useSession();
@@ -308,6 +309,10 @@ function App() {
             refreshKey={refreshKey}
           />
         </section>
+
+      <section className="col-12">
+          <Categories />
+      </section>
 
       </div>
 
