@@ -30,7 +30,7 @@ function getWalletStyle(type) {
     return styles[type] || styles.cash;
 }
 
-function Wallets({ onBalanceChange }) {
+function Wallets({ onBalanceChange, refreshKey = 0 }) {
     const [wallets, setWallets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -61,7 +61,7 @@ function Wallets({ onBalanceChange }) {
 
     useEffect(() => {
         loadWallets();
-    }, [loadWallets]);
+    }, [loadWallets, refreshKey]);
 
     function openAddForm() {
         setSelectedWallet(null);

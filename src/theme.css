@@ -291,6 +291,7 @@ body {
 }
 
 /* Transaction dialog */
+
 .tx-dialog {
     width: min(92vw, 540px);
     max-height: 90vh;
@@ -394,7 +395,8 @@ body {
     }
 }
 
-/* Login Page */
+/* Login page */
+
 .login-page {
     min-height: 100vh;
     display: flex;
@@ -480,7 +482,8 @@ body {
     }
 }
 
-/* Wallet Cards */
+/* Wallet cards */
+
 .wallet-card {
     display: flex;
     flex-direction: column;
@@ -522,7 +525,8 @@ body {
     margin: 8px 0 0;
 }
 
-/* Wallet Modal */
+/* Wallet modal */
+
 .wallet-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -559,7 +563,8 @@ body {
     }
 }
 
-/* Category Form */
+/* Category form */
+
 .category-icon-preview {
     display: flex;
     align-items: center;
@@ -577,15 +582,21 @@ body {
     background: var(--soft-purple);
     color: #9875ae;
     font-size: 20px;
-  
-/* Wallet list layout */
+}
+
+/* Dashboard card headers */
+
+.dashboard-card-header,
 .wallet-section-header {
+    min-height: 38px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
     margin-bottom: 20px;
 }
+
+/* Add buttons */
 
 .wallet-add-btn {
     background: var(--primary);
@@ -603,6 +614,8 @@ body {
     border-color: #264b43;
     color: #ffffff;
 }
+
+/* Wallet list layout */
 
 .wallet-item {
     gap: 12px;
@@ -652,15 +665,6 @@ body {
 }
 
 /* Dashboard scrollable lists */
-.dashboard-card-header,
-.wallet-section-header {
-    min-height: 38px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-}
 
 .dashboard-list {
     max-height: 264px;
@@ -673,4 +677,92 @@ body {
 .dashboard-list .finance-item {
     min-height: 88px;
     box-sizing: border-box;
+}
+
+/* Transaction history */
+
+.history-group + .history-group {
+    border-top: 1px solid #eff1ef;
+    padding-top: 12px;
+}
+
+.history-date {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.history-group .finance-item {
+    padding: 12px 0;
+}
+
+/* Category layout */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.category-group {
+    min-width: 0;
+    padding: 18px;
+    background: #fafafa;
+    border: 1px solid #eef0f1;
+    border-radius: 16px;
+}
+
+.category-heading {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.category-list {
+    max-height: 264px;
+}
+
+.category-list .finance-item {
+    min-height: 64px;
+    padding: 12px 0;
+}
+
+.category-list .item-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+}
+
+.category-list .item-name {
+    overflow-wrap: anywhere;
+}
+
+/* Sticky header navigation */
+
+#overview,
+#transactions,
+#wallets,
+#categories {
+    scroll-margin-top: 90px;
+}
+
+/* Responsive dashboard and categories */
+
+@media (max-width: 768px) {
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-card-header,
+    .wallet-section-header {
+        flex-wrap: wrap;
+    }
+
+    #overview,
+    #transactions,
+    #wallets,
+    #categories {
+        scroll-margin-top: 190px;
+    }
 }
