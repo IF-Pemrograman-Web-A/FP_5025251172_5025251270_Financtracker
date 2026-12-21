@@ -954,3 +954,18 @@ body {
     color: var(--muted);
     font-size: 13px;
 }
+
+/* Active navigation */
+
+.app-navigation a[aria-current="page"] {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Full page lists */
+
+.full-page-list .dashboard-list,
+.full-page-list .category-list {
+    max-height: none;
+    overflow-y: visible;
+}
