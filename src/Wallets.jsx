@@ -41,22 +41,28 @@ function Wallets({ onBalanceChange, refreshKey = 0 }) {
     const [selectedWallet, setSelectedWallet] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
 
-    const loadWallets = useCallback(async () => {
-        try {
-            const response = await apiRequest('/wallets.php');
-            const data = response.wallets || [];
+    const loadWallets = useCallback(() => {
+        return apiRequest('/wallets.php')
+            .then(response => {
+                const data = response.wallets || [];
 
-            setError('');
-            setWallets(data);
+                setError('');
+                setWallets(data);
 
-            onBalanceChange(
-                data.reduce((total, wallet) => total + Number(wallet.balance), 0)
-            );
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
+                onBalanceChange(
+                    data.reduce(
+                        (total, wallet) =>
+                            total + Number(wallet.balance),
+                        0
+                    )
+                );
+            })
+            .catch(err => {
+                setError(err.message);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, [onBalanceChange]);
 
     useEffect(() => {

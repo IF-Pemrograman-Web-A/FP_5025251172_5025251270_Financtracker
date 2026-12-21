@@ -76,17 +76,18 @@ function Categories() {
         useState(null);
 
     // Load categories from the database
-    const loadCategories = useCallback(async () => {
-        try {
-            const response = await apiRequest('/categories.php');
-
-            setError('');
-            setCategories(response.categories || []);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
+    const loadCategories = useCallback(() => {
+        return apiRequest('/categories.php')
+            .then(response => {
+                setError('');
+                setCategories(response.categories || []);
+            })
+            .catch(err => {
+                setError(err.message);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     useEffect(() => {
