@@ -206,26 +206,64 @@ function App() {
   }
 
   // Add or update transaction
-  async function handleSaveTransaction(data) {
+  async function handleSaveTransaction(data, receipt) {
     const transaction = txDialog?.transaction;
 
+    let transactionId;
+
+    setActionError('');
+    setSuccessMessage('');
+
     if (transaction) {
-      await apiRequest('/transactions.php', {
-        method: 'PUT',
-        params: { id: transaction.id },
-        body: data
-      });
+        await apiRequest('/transactions.php', {
+            method: 'PUT',
+            params: { id: transaction.id },
+            body: data
+        });
 
-      setSuccessMessage('Transaction updated successfully.');
+        transactionId = transaction.id;
+
+        setSuccessMessage(
+            'Transaction updated successfully.'
+        );
     } else {
-      await apiRequest('/transactions.php', {
-        method: 'POST',
-        body: data
-      });
+        const response = await apiRequest('/transactions.php', {
+            method: 'POST',
+            body: data
+        });
 
-      setSuccessMessage(
-        'Transaction added successfully.'
-      );
+        transactionId = response.id;
+
+        setSuccessMessage('Transaction added successfully.');
+    }
+
+    try {
+        if (receipt?.file) {
+            const formData = new FormData();
+
+            formData.append('receipt', receipt.file);
+
+            await apiRequest('/receipt.php', {
+                method: 'POST',
+                params: {
+                    transaction_id: transactionId
+                },
+                body: formData
+            });
+        } else if (receipt?.remove) {
+            await apiRequest('/receipt.php', {
+                method: 'DELETE',
+                params: {
+                    transaction_id: transactionId
+                }
+            });
+        }
+    } catch (error) {
+        setActionError(
+            `Transaction saved, but receipt update failed: ${
+                error.message
+            }. Open Edit Transaction to try again.`
+        );
     }
 
     setHistory(null);
