@@ -12,7 +12,7 @@ function Layout({ children, onLogout, user }) {
                 <i className="bi bi-wallet2" aria-hidden="true"></i>
                 </span>
 
-                Financial Tracker
+                Wallet Buddy
             </a>
 
             <nav className="app-navigation" aria-label="Main navigation">
