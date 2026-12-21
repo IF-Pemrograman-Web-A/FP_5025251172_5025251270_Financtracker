@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useSession } from './Session.jsx';
+import { useSession } from './useSession.js';
 import { ErrorMessage } from './Feedback.jsx';
 import './theme.css';
 

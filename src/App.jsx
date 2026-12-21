@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import Layout from './Layout.jsx';
 import Login from './Login.jsx';
-import { useSession } from './Session.jsx';
+import { useSession } from './useSession.js';
 import { Loading } from './Feedback.jsx';
 import Wallets from './Wallets.jsx';
 import { formatRupiah } from './rupiah.js';
 import { apiRequest } from './api.js';
+import Categories from './Categories.jsx';
 
 const transactions = [
   {
@@ -162,6 +163,10 @@ function App() {
         <section className="col-12 col-lg-5">
           <Wallets onBalanceChange={setTotalBalance} />
         </section>
+
+      <section className="col-12">
+          <Categories />
+      </section>
 
       </div>
 

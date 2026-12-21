@@ -18,6 +18,7 @@ function Layout({ children, onLogout, user }) {
             <nav className="app-navigation" aria-label="Main navigation">
                 <a href="#overview">Overview</a>
                 <a href="#wallets">Wallets</a>
+                <a href="#categories">Categories</a>
                 <a href="#transactions">Transactions</a>
             </nav>
 
