@@ -144,24 +144,19 @@ function Wallets({ onBalanceChange }) {
     }
 
     return (
-        <section id="wallets">
-            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-                <div>
-                    <h2 className="section-heading mb-1">
-                        My Wallets
-                    </h2>
+        <section id="wallets" className="finance-card">
 
-                    <p className="text-secondary small mb-0">
-                        Manage your cash, bank and digital wallets.
-                    </p>
-                </div>
+            <div className="wallet-section-header">
+                <h2 className="section-heading mb-0">
+                    My Wallets
+                </h2>
 
                 <button
                     type="button"
-                    className="btn btn-success"
+                    className="btn wallet-add-btn"
                     onClick={openAddForm}
                 >
-                    <i className="bi bi-plus-lg me-2"></i>
+                    <i className="bi bi-plus-lg me-1"></i>
                     Add Wallet
                 </button>
             </div>
@@ -175,88 +170,73 @@ function Wallets({ onBalanceChange }) {
             )}
 
             {wallets.length === 0 ? (
-                <div className="finance-card text-center py-5">
+                <div className="text-center py-4">
                     <i className="bi bi-wallet2 fs-1 text-secondary"></i>
 
-                    <h3 className="h5 mt-3">
+                    <h3 className="h6 mt-3">
                         No wallets yet
                     </h3>
 
-                    <p className="text-secondary">
-                        Add your first wallet to start tracking your money.
+                    <p className="text-secondary small">
+                        Add your first wallet to get started.
                     </p>
-
-                    <button
-                        type="button"
-                        className="btn btn-success"
-                        onClick={openAddForm}
-                    >
-                        Add Your First Wallet
-                    </button>
                 </div>
             ) : (
-                <div className="row g-3">
+                <div className="wallet-list dashboard-list">
                     {wallets.map(wallet => {
                         const style = getWalletStyle(wallet.type);
 
                         return (
                             <div
-                                className="col-12 col-md-6 col-lg-4"
+                                className="finance-item wallet-item"
                                 key={wallet.id}
                             >
-                                <div className="finance-card wallet-card">
-                                    <div className="d-flex justify-content-between align-items-start">
-                                        <div className={`item-icon ${style.color}`}>
-                                            <i
-                                                className={`bi ${style.icon}`}
-                                                aria-hidden="true"
-                                            ></i>
-                                        </div>
+                                <div
+                                    className={`item-icon ${style.color}`}
+                                >
+                                    <i
+                                        className={`bi ${style.icon}`}
+                                        aria-hidden="true"
+                                    ></i>
+                                </div>
 
-                                        <div className="dropdown">
-                                            <button
-                                                type="button"
-                                                className="btn btn-light btn-sm"
-                                                onClick={() =>
-                                                    openEditForm(wallet)
-                                                }
-                                                aria-label={`Edit ${wallet.name}`}
-                                            >
-                                                <i className="bi bi-pencil"></i>
-                                                Edit
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline-danger btn-sm ms-2"
-                                                onClick={() =>
-                                                    setDeleteTarget(wallet)
-                                                }
-                                                aria-label={`Delete ${wallet.name}`}
-                                            >
-                                                <i className="bi bi-trash"></i>
-                                            </button>
-                                        </div>
+                                <div className="item-details">
+                                    <div className="item-name">
+                                        {wallet.name}
                                     </div>
 
-                                    <div className="mt-4">
-                                        <span className="wallet-type">
-                                            {style.label}
-                                        </span>
+                                    <div className="item-description">
+                                        {style.label}
+                                    </div>
+                                </div>
 
-                                        <h3 className="wallet-name">
-                                            {wallet.name}
-                                        </h3>
+                                <div className="wallet-item-right">
+                                    <div className="item-amount">
+                                        {formatRupiah(
+                                            Number(wallet.balance)
+                                        )}
+                                    </div>
 
-                                        <p className="wallet-balance">
-                                            {formatRupiah(Number(wallet.balance))}
-                                        </p>
+                                    <div className="wallet-actions">
+                                        <button
+                                            type="button"
+                                            className="wallet-action-btn"
+                                            onClick={() => openEditForm(wallet)}
+                                            aria-label={`Edit ${wallet.name}`}
+                                            title="Edit wallet"
+                                        >
+                                            <i className="bi bi-pencil"></i>
+                                        </button>
 
-                                        <p className="wallet-opening">
-                                            Opening balance: {formatRupiah(
-                                                Number(wallet.opening_balance)
-                                            )}
-                                        </p>
+                                        <button
+                                            type="button"
+                                            className="wallet-action-btn wallet-delete-btn"
+                                            onClick={() => setDeleteTarget(wallet)}
+                                            aria-label={`Delete ${wallet.name}`}
+                                            title="Delete wallet"
+                                        >
+                                            <i className="bi bi-trash"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
