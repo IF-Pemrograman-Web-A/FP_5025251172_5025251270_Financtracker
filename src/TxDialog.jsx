@@ -25,11 +25,11 @@ export default function TxDialog({
         };
     }, []);
 
-    async function handleSave(data) {
+    async function handleSave(data, receipt) {
         setBusy(true);
 
         try {
-            await onSave(data);
+            await onSave(data, receipt);
             onClose();
         } finally {
             setBusy(false);
