@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import Receipt from './Receipt.jsx';
 
 function getToday() {
     const date = new Date();
@@ -23,6 +24,11 @@ export default function TxForm({
         amount: transaction?.amount ?? '',
         tx_date: transaction?.tx_date ?? getToday(),
         note: transaction?.note ?? ''
+    });
+
+    const [receipt, setReceipt] = useState({
+        file: null,
+        remove: false
     });
 
     const [error, setError] = useState('');
@@ -87,7 +93,7 @@ export default function TxForm({
                 category_id: Number(form.category_id),
                 amount,
                 note: form.note.trim()
-            });
+            }, receipt);
         } catch (err) {
             setError(err.message || 'Failed to save transaction.');
         } finally {
@@ -257,6 +263,13 @@ export default function TxForm({
                     onChange={handleChange}
                 />
             </div>
+
+            <Receipt
+                transaction={transaction}
+                value={receipt}
+                onChange={setReceipt}
+                disabled={saving}
+            />
 
             <div className="d-flex justify-content-end gap-2">
                 <button
