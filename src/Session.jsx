@@ -1,13 +1,11 @@
 import {
-    createContext,
-    useContext,
     useEffect,
     useState
 } from 'react';
 
 import { apiRequest } from './api.js';
+import SessionContext from './SessionContext.js';
 
-const SessionContext = createContext(null);
 
 export function SessionProvider({ children }) {
     const [user, setUser] = useState(null);
@@ -87,16 +85,4 @@ export function SessionProvider({ children }) {
             {children}
         </SessionContext.Provider>
     );
-}
-
-export function useSession() {
-    const context = useContext(SessionContext);
-
-    if (!context) {
-        throw new Error(
-            'useSession must be used inside SessionProvider.'
-        );
-    }
-
-    return context;
 }
