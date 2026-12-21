@@ -30,7 +30,7 @@ function getWalletStyle(type) {
     return styles[type] || styles.cash;
 }
 
-function Wallets({ onBalanceChange, refreshKey = 0 }) {
+function Wallets({ onBalanceChange, refreshKey = 0, showActions = true, onDataChange }) {
     const [wallets, setWallets] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -113,7 +113,12 @@ function Wallets({ onBalanceChange, refreshKey = 0 }) {
 
             setShowForm(false);
             setSelectedWallet(null);
-            await loadWallets();
+
+            if (onDataChange) {
+                onDataChange();
+            } else {
+                await loadWallets();
+            }
 
         } catch (err) {
             setError(err.message);
@@ -137,7 +142,12 @@ function Wallets({ onBalanceChange, refreshKey = 0 }) {
 
             setSuccess('Wallet deleted successfully.');
             setDeleteTarget(null);
-            await loadWallets();
+
+            if (onDataChange) {
+                onDataChange(deleteTarget.id);
+            } else {
+                await loadWallets();
+            }
 
         } catch (err) {
             setError(err.message);
@@ -224,27 +234,31 @@ function Wallets({ onBalanceChange, refreshKey = 0 }) {
                                         )}
                                     </div>
 
-                                    <div className="wallet-actions">
-                                        <button
-                                            type="button"
-                                            className="wallet-action-btn"
-                                            onClick={() => openEditForm(wallet)}
-                                            aria-label={`Edit ${wallet.name}`}
-                                            title="Edit wallet"
-                                        >
-                                            <i className="bi bi-pencil"></i>
-                                        </button>
+                                    {showActions && (
+                                        <div className="wallet-actions">
 
-                                        <button
-                                            type="button"
-                                            className="wallet-action-btn wallet-delete-btn"
-                                            onClick={() => setDeleteTarget(wallet)}
-                                            aria-label={`Delete ${wallet.name}`}
-                                            title="Delete wallet"
-                                        >
-                                            <i className="bi bi-trash"></i>
-                                        </button>
-                                    </div>
+                                            <button
+                                                type="button"
+                                                className="wallet-action-btn"
+                                                onClick={() => openEditForm(wallet)}
+                                                aria-label={`Edit ${wallet.name}`}
+                                                title="Edit wallet"
+                                            >
+                                                <i className="bi bi-pencil"></i>
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="wallet-action-btn wallet-delete-btn"
+                                                onClick={() => setDeleteTarget(wallet)}
+                                                aria-label={`Delete ${wallet.name}`}
+                                                title="Delete wallet"
+                                            >
+                                                <i className="bi bi-trash"></i>
+                                            </button>
+
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         );
