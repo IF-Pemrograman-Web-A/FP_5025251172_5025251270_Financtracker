@@ -290,6 +290,110 @@ body {
     }
 }
 
+/* Transaction dialog */
+.tx-dialog {
+    width: min(92vw, 540px);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid #eceef1;
+    border-radius: 24px;
+    background: #ffffff;
+    color: #243333;
+    box-shadow: 0 18px 60px rgba(31, 41, 55, 0.15);
+}
+
+.tx-dialog::backdrop {
+    background: rgba(31, 41, 55, 0.25);
+    backdrop-filter: blur(4px);
+}
+
+.tx-dialog .form-control,
+.tx-dialog .form-select {
+    border-radius: 12px;
+    padding: 10px 14px;
+    border-color: #e1e5e9;
+}
+
+.tx-dialog .form-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.tx-dialog .btn {
+    border-radius: 12px;
+    padding: 10px 18px;
+}
+
+.tx-dialog::-webkit-scrollbar {
+    width: 18px;
+}
+
+.tx-dialog::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 18px;
+}
+
+.tx-dialog::-webkit-scrollbar-thumb {
+    background: #cbd0d5;
+    border: 6px solid transparent;
+    background-clip: padding-box;
+    border-radius: 20px;
+}
+
+.tx-dialog::-webkit-scrollbar-thumb:hover {
+    background-color: #aeb6bd;
+}
+
+.tx-dialog::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+}
+
+.tx-type-group {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 14px;
+    background: #f3f4f6;
+}
+
+.tx-type-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #747b82;
+    font-weight: 500;
+}
+
+.tx-type-btn.active-expense {
+    background: #f9e3e4;
+    color: #a95757;
+}
+
+.tx-type-btn.active-income {
+    background: #dceee3;
+    color: #35765b;
+}
+
+.tx-save-btn {
+    background: #315f55;
+    color: #ffffff;
+}
+
+.tx-save-btn:hover {
+    background: #264b43;
+    color: #ffffff;
+}
+
+@media (max-width: 576px) {
+    .tx-dialog {
+        padding: 20px;
+    }
+}
+
 /* Login Page */
 .login-page {
     min-height: 100vh;
