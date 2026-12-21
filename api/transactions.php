@@ -82,10 +82,10 @@ try {
             )'
         );
 
-        $stmt->execute([
-            'user_id' => $userId,
-            ...$data
-        ]);
+        $stmt->execute(array_merge(
+            ['user_id' => $userId],
+            $data
+        ));
 
         jsonResponse([
             'success' => true,
@@ -124,11 +124,13 @@ try {
              AND user_id = :user_id'
         );
 
-        $stmt->execute([
-            ...$data,
-            'id' => $id,
-            'user_id' => $userId
-        ]);
+        $stmt->execute(array_merge(
+            $data,
+            [
+                'id' => $id,
+                'user_id' => $userId
+            ]
+        ));
 
         jsonResponse([
             'success' => true,

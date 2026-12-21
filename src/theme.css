@@ -845,6 +845,49 @@ body {
     }
 }
 
+/* Expense Chart */
+
+.expense-chart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.expense-chart-item {
+    min-width: 0;
+}
+
+.expense-chart-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.expense-chart-name {
+    overflow-wrap: anywhere;
+}
+
+.expense-chart-info strong {
+    white-space: nowrap;
+}
+
+.expense-chart-track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #edf1ef;
+}
+
+.expense-chart-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: #568b76;
+    transition: width 0.2s ease;
+}
+
 /* Transaction receipt */
 
 .receipt-upload-area {
