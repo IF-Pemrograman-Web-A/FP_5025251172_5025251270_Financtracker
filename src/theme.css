@@ -661,3 +661,21 @@ body {
     min-height: 88px;
     box-sizing: border-box;
 }
+
+/* Transaction history */
+
+.history-group + .history-group {
+    border-top: 1px solid #eff1ef;
+    padding-top: 12px;
+}
+
+.history-date {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.history-group .finance-item {
+    padding: 12px 0;
+}
