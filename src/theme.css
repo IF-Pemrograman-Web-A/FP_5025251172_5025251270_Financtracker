@@ -766,3 +766,81 @@ body {
         scroll-margin-top: 190px;
     }
 }
+
+/* Transaction filters */
+
+.transaction-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tx-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    background: #f3f6f4;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.tx-filter-btn:hover,
+.tx-filter-btn.active {
+    background: var(--soft-green);
+    border-color: #b8d8c5;
+    color: var(--primary);
+}
+
+.filter-indicator {
+    width: 7px;
+    height: 7px;
+    margin-left: 3px;
+    background: var(--primary);
+    border-radius: 50%;
+}
+
+.transaction-filters {
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #e8ece9;
+    border-radius: 16px;
+    background: #fafbfa;
+}
+
+.transaction-filters .form-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.transaction-filters .form-control,
+.transaction-filters .form-select {
+    font-size: 13px;
+    border: 1px solid #e1e5e9;
+    border-radius: 10px;
+    padding: 9px 12px;
+}
+
+.transaction-filters .form-control:focus,
+.transaction-filters .form-select:focus {
+    border-color: #b8d8c5;
+    box-shadow: 0 0 0 3px rgba(49, 95, 78, 0.08);
+}
+
+@media (max-width: 576px) {
+    .transaction-header-actions {
+        justify-content: flex-start;
+    }
+
+    .transaction-filters {
+        padding: 12px;
+    }
+}

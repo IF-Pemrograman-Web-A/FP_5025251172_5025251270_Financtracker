@@ -9,6 +9,14 @@ import History from './History.jsx';
 import { formatRupiah } from './rupiah.js';
 import { apiRequest } from './api.js';
 import Categories from './Categories.jsx';
+import TxFilters from './TxFilters.jsx';
+
+const initialFilters = {
+  kind: '',
+  walletId: '',
+  startDate: '',
+  endDate: ''
+};
 
 function App() {
   const { user, loading, logout } = useSession();
@@ -21,6 +29,10 @@ function App() {
   const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [filters, setFilters] = useState(initialFilters);
+  const [showFilters, setShowFilters] = useState(false);
+  const [filterWallets, setFilterWallets] = useState([]);
+  const [filterError, setFilterError] = useState('');
 
   // Load total balance
   useEffect(() => {
@@ -73,6 +85,40 @@ function App() {
       active = false;
     };
   }, [user, refreshKey]);
+
+  // Load wallets for transaction filters
+  useEffect(() => {
+    if (!user || !showFilters) return;
+
+    let active = true;
+
+    apiRequest('/wallets.php')
+      .then(response => {
+        if (active) {
+          setFilterWallets(response.wallets || []);
+          setFilterError('');
+        }
+      })
+      .catch(error => {
+        if (active) {
+          setFilterError(error.message);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, showFilters, refreshKey]);
+
+  // Update transaction filters
+  function handleFilterChange(field, value) {
+    setFilters(previous => ({
+      ...previous,
+      ...(typeof field === 'string'
+        ? { [field]: value }
+        : field)
+    }));
+  }
 
   // Open add or edit transaction form
   async function openTransactionForm(transaction = null) {
@@ -176,6 +222,25 @@ function App() {
   const historyLoading = currentHistory === null;
   const historyError = currentHistory?.error || '';
 
+  const hasActiveFilters = Object.values(filters)
+  .some(value => value !== '');
+
+  const invalidDateRange =
+    filters.startDate &&
+    filters.endDate &&
+    filters.startDate > filters.endDate;
+
+  const filteredTransactions = transactions.filter(transaction => {
+    const matchesKind = !filters.kind || transaction.kind === filters.kind;
+    const matchesWallet = !filters.walletId || String(transaction.wallet_id) === String(filters.walletId);
+    const matchesStartDate = !filters.startDate || transaction.tx_date >= filters.startDate;
+    const matchesEndDate = !filters.endDate || transaction.tx_date <= filters.endDate;
+
+    return (
+      matchesKind && matchesWallet && matchesStartDate && matchesEndDate
+    );
+  });
+
   const totalIncome = transactions
     .filter(item => item.kind === 'income')
     .reduce((total, item) => total + Number(item.amount), 0);
@@ -252,20 +317,36 @@ function App() {
                 Recent Transactions
               </h2>
 
-              <button
-                type="button"
-                className="btn wallet-add-btn"
-                onClick={() => openTransactionForm()}
-                disabled={
-                  openingForm || deletingId !== null
-                }
-              >
-                <i className="bi bi-plus-lg me-1"></i>
+              <div className="transaction-header-actions">
+                <button
+                  type="button"
+                  className={`btn tx-filter-btn ${
+                    showFilters || hasActiveFilters ? 'active' : ''
+                  }`}
+                  onClick={() => setShowFilters(!showFilters)}
+                  aria-expanded={showFilters}
+                >
+                  <i className="bi bi-sliders me-1"></i>
+                  Filters
 
-                {openingForm
-                  ? 'Loading...'
-                  : 'Add Transaction'}
-              </button>
+                  {hasActiveFilters && (
+                    <span className="filter-indicator"></span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  className="btn wallet-add-btn"
+                  onClick={() => openTransactionForm()}
+                  disabled={openingForm || deletingId !== null}
+                >
+                  <i className="bi bi-plus-lg me-1"></i>
+
+                  {openingForm
+                    ? 'Loading...'
+                    : 'Add Transaction'}
+                </button>
+              </div>
             </div>
 
             {actionError && (
@@ -280,14 +361,56 @@ function App() {
               </div>
             )}
 
+            {showFilters && (
+              <div className="transaction-filters">
+                {filterError && (
+                  <div className="alert alert-danger">
+                    {filterError}
+                  </div>
+                )}
+
+                <TxFilters
+                  filters={filters}
+                  wallets={filterWallets}
+                  onChange={handleFilterChange}
+                  onReset={() => setFilters(initialFilters)}
+                />
+              </div>
+            )}
+
             <div className="dashboard-list">
-              <History
-                transactions={transactions}
-                loading={historyLoading}
-                error={historyError}
-                onEdit={openTransactionForm}
-                onDelete={handleDeleteTransaction}
-              />
+              {invalidDateRange ? (
+                <p className="text-danger small py-3">
+                  End date cannot be earlier than start date.
+                </p>
+              ) : !historyLoading &&
+                  !historyError &&
+                  hasActiveFilters &&
+                  filteredTransactions.length === 0 ? (
+                <div className="text-center py-4">
+                  <i className="bi bi-search fs-2 text-secondary"></i>
+
+                  <h3 className="h6 mt-3">
+                    No matching transactions
+                  </h3>
+
+                  <button
+                    type="button"
+                    className="btn tx-filter-btn"
+                    onClick={() => setFilters(initialFilters)}
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              ) : (
+                <History
+                  transactions={filteredTransactions}
+                  loading={historyLoading}
+                  error={historyError}
+                  onEdit={openTransactionForm}
+                  onDelete={handleDeleteTransaction}
+                />
+              )}
             </div>
 
             {txDialog && (
