@@ -6,10 +6,11 @@ import { Loading } from './Feedback.jsx';
 import Wallets from './Wallets.jsx';
 import TxDialog from './TxDialog.jsx';
 import History from './History.jsx';
-import { formatRupiah } from './rupiah.js';
 import { apiRequest } from './api.js';
 import Categories from './Categories.jsx';
 import TxFilters from './TxFilters.jsx';
+import Summary from './Summary.jsx';
+import ExpenseChart from './ExpenseChart.jsx';
 
 const initialFilters = {
   kind: '',
@@ -33,6 +34,20 @@ function App() {
   const [showFilters, setShowFilters] = useState(false);
   const [filterWallets, setFilterWallets] = useState([]);
   const [filterError, setFilterError] = useState('');
+  const [summaryState, setSummaryState] = useState(null);
+  const invalidDateRange =
+    filters.startDate &&
+    filters.endDate &&
+    filters.startDate > filters.endDate;
+
+  const summaryKey = JSON.stringify([
+    user?.id,
+    filters.walletId,
+    filters.startDate,
+    filters.endDate,
+    refreshKey,
+    totalBalance
+  ]);
 
   // Load total balance
   useEffect(() => {
@@ -109,6 +124,49 @@ function App() {
       active = false;
     };
   }, [user, showFilters, refreshKey]);
+
+  // Load financial summary
+  useEffect(() => {
+      if (!user || invalidDateRange) return;
+
+      let active = true;
+
+      apiRequest('/summary.php', {
+          params: {
+              wallet_id: filters.walletId,
+              from: filters.startDate,
+              to: filters.endDate
+          }
+      })
+          .then(response => {
+              if (active) {
+                  setSummaryState({
+                      key: summaryKey,
+                      data: response
+                  });
+              }
+          })
+          .catch(error => {
+              if (active) {
+                  setSummaryState({
+                      key: summaryKey,
+                      error: error.message
+                  });
+              }
+          });
+
+    return () => {
+        active = false;
+    };
+    }, [
+      user?.id,
+      filters.walletId,
+      filters.startDate,
+      filters.endDate,
+      refreshKey,
+      totalBalance,
+      invalidDateRange
+  ]);
 
   // Update transaction filters
   function handleFilterChange(field, value) {
@@ -221,14 +279,16 @@ function App() {
 
   const historyLoading = currentHistory === null;
   const historyError = currentHistory?.error || '';
+  const currentSummary = summaryState?.key === summaryKey
+    ? summaryState
+    : null;
+
+  const summaryLoading = currentSummary === null;
+  const summaryError = currentSummary?.error || '';
+  const summaryData = currentSummary?.data || null;
 
   const hasActiveFilters = Object.values(filters)
   .some(value => value !== '');
-
-  const invalidDateRange =
-    filters.startDate &&
-    filters.endDate &&
-    filters.startDate > filters.endDate;
 
   const filteredTransactions = transactions.filter(transaction => {
     const matchesKind = !filters.kind || transaction.kind === filters.kind;
@@ -241,14 +301,6 @@ function App() {
     );
   });
 
-  const totalIncome = transactions
-    .filter(item => item.kind === 'income')
-    .reduce((total, item) => total + Number(item.amount), 0);
-
-  const totalExpenses = transactions
-    .filter(item => item.kind === 'expense')
-    .reduce((total, item) => total + Number(item.amount), 0);
-
   return (
     <Layout onLogout={logout} user={user}>
 
@@ -259,51 +311,34 @@ function App() {
           Track your finances in one place.
         </p>
 
-        <div className="row g-3 mt-2 mb-4">
-
-          <div className="col-12 col-md-4">
-            <div className="finance-card balance-card">
-              <p className="card-label">
-                Total Balance
-              </p>
-
-              <p className="card-amount">
-                {formatRupiah(totalBalance)}
-              </p>
-            </div>
+        {invalidDateRange ? (
+          <div className="alert alert-warning">
+            End date cannot be earlier than start date.
           </div>
-
-          <div className="col-12 col-md-4">
-            <div className="finance-card">
-              <p className="card-label">
-                Income
-              </p>
-
-              <p className="card-amount income-text">
-                {historyLoading || historyError
-                  ? '—'
-                  : formatRupiah(totalIncome)}
-              </p>
+        ) : summaryLoading ? (
+            <div className="finance-card text-center py-4">
+                Loading summary...
             </div>
-          </div>
-
-          <div className="col-12 col-md-4">
-            <div className="finance-card">
-              <p className="card-label">
-                Expenses
-              </p>
-
-              <p className="card-amount expense-text">
-                {historyLoading || historyError
-                  ? '—'
-                  : formatRupiah(totalExpenses)}
-              </p>
+        ) : summaryError ? (
+            <div className="alert alert-danger">
+                {summaryError}
             </div>
-          </div>
-
-        </div>
+        ) : (
+            <Summary data={summaryData} />
+        )}
       </section>
-
+      
+      {!invalidDateRange &&
+          !summaryLoading &&
+          !summaryError &&
+          summaryData && (
+              <section className="mb-4">
+                  <ExpenseChart
+                      categories={summaryData.expenses_by_category}
+                  />
+              </section>
+          )}
+          
       <div className="row g-4 align-items-stretch">
 
         <section
