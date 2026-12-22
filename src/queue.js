@@ -1,31 +1,3 @@
-/**
- * Wallet Buddy - src/queue.js
- * Tugas 29 (bonus) - Antrean offline di IndexedDB, branch bonus/offline
- *
- * Basis data "wallet-buddy-offline" berisi tiga store:
- *   queue  catatan transaksi baru yang belum terkirim, beserta foto struk
- *          (Blob). Kunci: client_id. Setiap catatan menyimpan userId pemiliknya.
- *   refs   salinan daftar dompet & kategori milik satu akun, supaya form
- *          offline tetap punya pilihan. Kunci: userId.
- *   meta   'lastUser' = akun terakhir yang login di perangkat ini, supaya
- *          aplikasi bisa dibuka dalam mode offline.
- *
- * Aturan pemisahan akun:
- *   - Semua fungsi baca menerima userId dan hanya mengembalikan milik akun itu,
- *     jadi pengguna lain di perangkat yang sama tidak melihat antrean tersebut.
- *   - Saat logout, lastUser dan salinan dompet/kategori dihapus; catatan yang
- *     belum terkirim TETAP disimpan dan dikirim saat pemiliknya login lagi.
- *   - Catatan dihapus dari antrean hanya oleh sync.js setelah transaksi dan
- *     fotonya sukses tersimpan di server (atau dibuang sendiri oleh pengguna).
- *
- * Bentuk satu catatan antrean:
- *   { client_id, userId, data: { kind, wallet_id, category_id, amount, tx_date, note },
- *     receipt: Blob | null, receiptName, labels: { wallet, category },
- *     status: 'pending' | 'syncing' | 'tx_saved' | 'failed',
- *     transactionId: number | null,   // terisi setelah transaksi tersimpan di server
- *     lastError, attempts, createdAt, updatedAt }
- */
-
 const DB_NAME = 'wallet-buddy-offline';
 const DB_VERSION = 1;
 const CHANNEL_NAME = 'wallet-buddy-queue';
@@ -131,8 +103,6 @@ export function subscribeQueue(listener) {
 }
 
 // ---------- Antrean ----------
-
-/** ID unik untuk satu catatan (dikirim sebagai client_id ke server). */
 export function newClientId() {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
         return crypto.randomUUID();
@@ -146,14 +116,6 @@ export function newClientId() {
 
 /**
  * Simpan catatan baru ke antrean.
- *
- * @param {number} userId pemilik catatan (akun yang sedang aktif)
- * @param {object} data   { kind, wallet_id, category_id, amount, tx_date, note }
- * @param {object} [options]
- * @param {Blob|null} [options.receipt]       foto struk (JPG/PNG)
- * @param {object} [options.labels]           { wallet, category } untuk tampilan
- * @param {string} [options.clientId]         pakai id yang sudah ada (kiriman online yang gagal)
- * @param {number|null} [options.transactionId] transaksi sudah tersimpan, tinggal fotonya
  */
 export async function addToQueue(userId, data, {
     receipt = null,
@@ -194,14 +156,12 @@ export async function addToQueue(userId, data, {
     return item;
 }
 
-/** Apakah perangkat ini menyimpan catatan tertunda (akun mana pun). */
 export async function hasQueuedItems() {
     const count = await withStore('queue', 'readonly', store => requestValue(store.count()));
 
     return count > 0;
 }
 
-/** Catatan milik satu akun, urut dari yang terlama. */
 export async function listQueue(userId) {
     const items = await withStore('queue', 'readonly', store =>
         requestValue(store.index('userId').getAll(Number(userId)))
@@ -210,11 +170,6 @@ export async function listQueue(userId) {
     return items.sort((a, b) => a.createdAt - b.createdAt);
 }
 
-/**
- * Ubah sebagian isi satu catatan. changes boleh berupa objek, atau fungsi
- * (item) => objek supaya perubahan dihitung dari isi terbaru.
- * Mengembalikan catatan terbaru, atau null jika sudah tidak ada.
- */
 export async function updateQueueItem(clientId, changes) {
     const updated = await withStore('queue', 'readwrite', async store => {
         const item = await requestValue(store.get(clientId));
@@ -251,8 +206,6 @@ export async function removeQueueItem(clientId, userId) {
 }
 
 // ---------- Salinan dompet & kategori ----------
-
-/** Simpan pilihan dompet & kategori akun aktif (dipanggil saat online). */
 export async function saveRefs(userId, wallets = [], categories = []) {
     await withStore('refs', 'readwrite', store => requestValue(store.put({
         userId: Number(userId),
@@ -270,7 +223,6 @@ export async function getRefs(userId) {
 }
 
 // ---------- Akun terakhir (mode offline) ----------
-
 export async function setLastUser(user) {
     if (!user?.id) return;
 
