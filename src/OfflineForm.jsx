@@ -1,17 +1,3 @@
-/**
- * Wallet Buddy - src/OfflineForm.jsx
- * Tugas 29 (bonus) - Form & daftar antrean offline, branch bonus/offline
- *
- *   <OfflineQueue userId={user.id} offline={user.offline} />
- *     Panel status: banner offline dan daftar catatan tertunda milik akun
- *     aktif saja (catatan akun lain di perangkat yang sama tidak tampil).
- *
- *   {open && <OfflineForm userId={user.id} onQueued={…} onClose={…} />}
- *     Dialog tambah transaksi saat offline. Memakai TxForm yang sama dengan
- *     form online, dengan pilihan dompet & kategori dari salinan terakhir
- *     akun aktif (queue.js). Catatan + foto struk disimpan ke IndexedDB dan
- *     dikirim otomatis oleh sync.js saat koneksi kembali.
- */
 import { useEffect, useRef, useState } from 'react';
 import TxForm from './TxForm.jsx';
 import { formatRupiah } from './rupiah.js';
