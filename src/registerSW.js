@@ -1,20 +1,3 @@
-/**
- * Wallet Buddy - src/registerSW.js
- * Tugas 28 (Tim A, bonus) - Pendaftaran service worker, branch bonus/pwa
- *
- * Dipanggil sekali dari src/main.jsx (Tugas 2, Tim B):
- *
- *   import { registerSW } from './registerSW.js';
- *   registerSW();
- *
- * - Hanya aktif di build produksi (npm run build / vite preview / hosting).
- *   Di mode dev (npm run dev) service worker tidak dipakai, supaya tidak
- *   mengganggu hot reload Vite; jika ada service worker lama di origin dev,
- *   ia dilepas.
- * - Butuh HTTPS (atau localhost). Di HTTP biasa browser menolak diam-diam.
- * - Lokasi sw.js mengikuti base Vite, jadi tetap benar jika aplikasi dipasang
- *   di subfolder (vite.config.js: base: '/subfolder/').
- */
 export function registerSW() {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
