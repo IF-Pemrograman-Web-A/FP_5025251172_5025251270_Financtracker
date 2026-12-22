@@ -17,6 +17,55 @@ function readTxInput(): array
     return $input;
 }
 
+/**
+ * client_id opsional dari antrean offline (Tugas 30): penanda unik per akun
+ * untuk satu catatan. Kosong/tidak dikirim = null.
+ */
+function txClientId(array $input): ?string
+{
+    $clientId = $input['client_id'] ?? null;
+
+    if ($clientId === null || $clientId === '') {
+        return null;
+    }
+
+    if (!is_string($clientId) || !preg_match('/^[A-Za-z0-9._:-]{8,100}$/D', $clientId)) {
+        jsonError('Invalid client ID.', 422);
+    }
+
+    return $clientId;
+}
+
+// Cari transaksi milik pengguna dengan client_id yang sama.
+function findTxByClientId(PDO $pdo, int $userId, string $clientId): ?int
+{
+    $stmt = $pdo->prepare(
+        'SELECT id FROM transactions
+         WHERE user_id = :user_id
+         AND client_id = :client_id'
+    );
+
+    $stmt->execute([
+        'user_id' => $userId,
+        'client_id' => $clientId
+    ]);
+
+    $id = $stmt->fetchColumn();
+
+    return $id === false ? null : (int) $id;
+}
+
+// Respons untuk kiriman ulang: transaksi sudah ada, tidak dibuat lagi.
+function respondExistingTx(int $id): void
+{
+    jsonResponse([
+        'success' => true,
+        'message' => 'Transaction already saved.',
+        'id' => $id,
+        'duplicate' => true
+    ]);
+}
+
 $method = $_SERVER['REQUEST_METHOD'];
 
 try {
@@ -56,6 +105,18 @@ try {
     if ($method === 'POST') {
         $input = readTxInput();
 
+        // Kiriman ulang dari antrean offline (koneksi putus setelah server
+        // menyimpan): kembalikan transaksi yang sudah ada, jangan buat dua kali.
+        $clientId = txClientId($input);
+
+        if ($clientId !== null) {
+            $existingId = findTxByClientId($pdo, $userId, $clientId);
+
+            if ($existingId !== null) {
+                respondExistingTx($existingId);
+            }
+        }
+
         $data = validateTx(
             $pdo,
             $input,
@@ -70,7 +131,8 @@ try {
                 kind,
                 amount,
                 tx_date,
-                note
+                note,
+                client_id
             ) VALUES (
                 :user_id,
                 :wallet_id,
@@ -78,14 +140,29 @@ try {
                 :kind,
                 :amount,
                 :tx_date,
-                :note
+                :note,
+                :client_id
             )'
         );
 
-        $stmt->execute(array_merge(
-            ['user_id' => $userId],
-            $data
-        ));
+        try {
+            $stmt->execute(array_merge(
+                ['user_id' => $userId, 'client_id' => $clientId],
+                $data
+            ));
+        } catch (PDOException $e) {
+            // Dua kiriman bersamaan dengan client_id sama: UNIQUE (user_id, client_id)
+            // menolak yang kedua; jawab dengan transaksi yang sudah tersimpan.
+            if ($clientId !== null && (int) ($e->errorInfo[1] ?? 0) === 1062) {
+                $existingId = findTxByClientId($pdo, $userId, $clientId);
+
+                if ($existingId !== null) {
+                    respondExistingTx($existingId);
+                }
+            }
+
+            throw $e;
+        }
 
         jsonResponse([
             'success' => true,
