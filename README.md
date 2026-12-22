@@ -107,11 +107,11 @@ FinancialTracker/
 
 ## Link
 
-- Production: **[URL production]**
+- Production: **[URL production](https://walletbuddy.infinityfreeapp.com)**
 - Video Demo: **[[Demo Wallet Buddy](https://drive.google.com/drive/folders/1Im8ZqmthYrRXGbYy0W_JH3_B_47QqVi3?usp=sharing)]**
 - Laporan: **[link laporan]**
 - AI: **[[AI-Zainab Ammar Zahra](https://chatgpt.com/share/6b29d4bf-5aac-83ec-8b66-bc818a880146)]**
-
+      **[[AI-Muhamad Alfareza Hariesa Pratama](https://chatgpt.com/share/6b2a1c87-b648-83ee-8629-ed57a4d8014b)]**
 ## Testing
 
 Pengujian API dilakukan menggunakan Postman. Collection tersedia pada `tests/wallet-buddy.postman_collection.json`.
