@@ -108,9 +108,9 @@ FinancialTracker/
 ## Link
 
 - Production: **[URL production]**
-- Video Demo: **[Demo Wallet Buddy (https://drive.google.com/drive/folders/1Im8ZqmthYrRXGbYy0W_JH3_B_47QqVi3?usp=sharing)]**
+- Video Demo: **[[Demo Wallet Buddy](https://drive.google.com/drive/folders/1Im8ZqmthYrRXGbYy0W_JH3_B_47QqVi3?usp=sharing)]**
 - Laporan: **[link laporan]**
-- AI: **[AI-Zainab Ammar Zahra (https://chatgpt.com/share/6b29d4bf-5aac-83ec-8b66-bc818a880146)]**
+- AI: **[[AI-Zainab Ammar Zahra](https://chatgpt.com/share/6b29d4bf-5aac-83ec-8b66-bc818a880146)]**
 
 ## Testing
 
