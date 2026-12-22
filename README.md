@@ -68,9 +68,7 @@ FinancialTracker/
 │   ├── rupiah.js
 │   └── theme.css
 ├── tests/
-│   ├── accounts.json
-│   ├── transactions.json
-│   └── collection.json
+│   ├── wallet-buddy.postman_collection.json
 ├── schema.sql
 ├── seed.sql
 ├── package.json
