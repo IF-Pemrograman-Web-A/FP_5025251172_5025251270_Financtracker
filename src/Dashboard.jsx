@@ -8,6 +8,9 @@ import Categories from './Categories.jsx';
 import TxFilters from './TxFilters.jsx';
 import Summary from './Summary.jsx';
 import ExpenseChart from './ExpenseChart.jsx';
+import OfflineForm, { OfflineQueue } from './OfflineForm.jsx';
+import { addToQueue, newClientId, saveRefs } from './queue.js';
+import { requestSync, startAutoSync } from './sync.js';
 
 const initialFilters = {
   kind: '',
@@ -44,6 +47,8 @@ function Dashboard({ user, logout }) {
   const [filterWallets, setFilterWallets] = useState([]);
   const [filterError, setFilterError] = useState('');
   const [summaryState, setSummaryState] = useState(null);
+  const [offlineDialog, setOfflineDialog] = useState(false);
+  const userId = user?.id;
 
   const invalidDateRange =
     filters.startDate &&
@@ -198,6 +203,51 @@ function Dashboard({ user, logout }) {
       invalidDateRange
   ]);
 
+  // Simpan salinan dompet & kategori untuk form offline (Tugas 29)
+  useEffect(() => {
+    if (!userId) return;
+
+    let active = true;
+
+    Promise.all([
+      apiRequest('/wallets.php'),
+      apiRequest('/categories.php')
+    ])
+      .then(([walletResponse, categoryResponse]) => {
+        if (active) {
+          return saveRefs(
+            userId,
+            walletResponse.wallets || [],
+            categoryResponse.categories || []
+          );
+        }
+      })
+      .catch(() => {
+        // Offline: pakai salinan terakhir yang sudah tersimpan.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [userId, user?.offline, refreshKey]);
+
+  // Kirim antrean offline saat koneksi tersedia (Tugas 30)
+  useEffect(() => {
+    if (!userId) return;
+
+    return startAutoSync({
+      onSynced: result => {
+        setSuccessMessage(
+          result.sent === 1
+            ? '1 offline transaction was sent.'
+            : `${result.sent} offline transactions were sent.`
+        );
+        setHistory(null);
+        setRefreshKey(previous => previous + 1);
+      }
+    });
+  }, [userId]);
+
   // Update transaction filters
   function handleFilterChange(field, value) {
     setFilters(previous => ({
@@ -245,7 +295,16 @@ function Dashboard({ user, logout }) {
         categories: categoryResponse.categories || []
       });
     } catch (error) {
-      setActionError(error.message);
+      if (error.status === 0 && !transaction) {
+        // Offline: tambah transaksi lewat antrean offline.
+        setOfflineDialog(true);
+      } else if (error.status === 0) {
+        setActionError(
+          'Editing needs an internet connection. New transactions can still be added offline.'
+        );
+      } else {
+        setActionError(error.message);
+      }
     } finally {
       setOpeningForm(false);
     }
@@ -273,14 +332,79 @@ function Dashboard({ user, logout }) {
             'Transaction updated successfully.'
         );
     } else {
-        const response = await apiRequest('/transactions.php', {
-            method: 'POST',
-            body: data
-        });
+        const clientId = newClientId();
+        const labels = {
+            wallet: txDialog?.wallets?.find(w => String(w.id) === String(data.wallet_id))?.name,
+            category: txDialog?.categories?.find(c => String(c.id) === String(data.category_id))?.name
+        };
+
+        let response;
+
+        try {
+            response = await apiRequest('/transactions.php', {
+                method: 'POST',
+                body: { ...data, client_id: clientId }
+            });
+        } catch (error) {
+            if (error.status !== 0) throw error;
+
+            // Koneksi putus: simpan ke antrean offline dengan client_id yang sama,
+            // jadi tetap satu transaksi walau server sempat menyimpannya.
+            await addToQueue(user.id, data, {
+                receipt: receipt?.file || null,
+                labels,
+                clientId
+            });
+
+            setSuccessMessage(
+                'No connection. The transaction was saved on this device and will be sent automatically.'
+            );
+            requestSync(); // mulai percobaan ulang otomatis
+            return;
+        }
 
         transactionId = response.id;
 
         setSuccessMessage('Transaction added successfully.');
+
+        if (receipt?.file) {
+            try {
+                const formData = new FormData();
+
+                formData.append('receipt', receipt.file);
+
+                await apiRequest('/receipt.php', {
+                    method: 'POST',
+                    params: { transaction_id: transactionId },
+                    body: formData
+                });
+            } catch (error) {
+                if (error.status === 0) {
+                    // Transaksi sudah tersimpan; foto diunggah otomatis nanti.
+                    await addToQueue(user.id, data, {
+                        receipt: receipt.file,
+                        labels,
+                        clientId,
+                        transactionId
+                    });
+
+                    setSuccessMessage(
+                        'Transaction added. The receipt will be uploaded when the connection returns.'
+                    );
+                    requestSync(); // mulai percobaan ulang otomatis
+                } else {
+                    setActionError(
+                        `Transaction saved, but receipt update failed: ${
+                            error.message
+                        }. Open Edit Transaction to try again.`
+                    );
+                }
+            }
+
+            setHistory(null);
+            setRefreshKey(previous => previous + 1);
+            return;
+        }
     }
 
     try {
@@ -380,6 +504,8 @@ function Dashboard({ user, logout }) {
       user={user}
       activePage={page}
     >
+
+      <OfflineQueue userId={user.id} offline={Boolean(user.offline)} />
 
       {page === 'overview' && (
         <section id="overview">
@@ -623,6 +749,19 @@ function Dashboard({ user, logout }) {
         )}
 
       </div>
+
+      {offlineDialog && (
+        <OfflineForm
+          userId={user.id}
+          onQueued={() => {
+            setActionError('');
+            setSuccessMessage(
+              'Saved offline. The transaction will be sent automatically when the connection returns.'
+            );
+          }}
+          onClose={() => setOfflineDialog(false)}
+        />
+      )}
 
       {txDialog && (
         <TxDialog
