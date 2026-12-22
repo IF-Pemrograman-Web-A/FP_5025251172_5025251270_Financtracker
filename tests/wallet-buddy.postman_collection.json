@@ -978,7 +978,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": ""
+      "value": "https://walletbuddy.infinityfreeapp.com"
     },
     {
       "key": "walletId",
