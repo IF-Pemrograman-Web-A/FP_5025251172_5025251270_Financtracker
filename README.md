@@ -112,7 +112,7 @@ FinancialTracker/
 - Production: **[URL production]**
 - Video Demo: **[link video demo]**
 - Laporan: **[link laporan]**
-- AI (Zainab Ammar Zahra): https://chatgpt.com/share/6b29d4bf-5aac-83ec-8b66-bc818a880146
+- AI: [AI-Zainab Ammar Zahra]([docs/tests/accounts.md](https://chatgpt.com/share/6b29d4bf-5aac-83ec-8b66-bc818a880146))
 
 ## Testing
 
