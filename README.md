@@ -80,7 +80,8 @@ FinancialTracker/
 
 ## ERD
 
-`erd`
+<img width="1049" height="815" alt="image" src="https://github.com/user-attachments/assets/e11d9f81-ef72-49f1-aa78-fb20c6adee26" />
+
 
 ## Fitur
 
@@ -110,7 +111,7 @@ FinancialTracker/
 
 - Production: **[URL production]**
 - Video Demo: **[link video demo]**
-- ERD: [docs/erd.png](docs/erd.png)
+- Laporan: **[link laporan]**
 - AI (Zainab Ammar Zahra): https://chatgpt.com/share/6b29d4bf-5aac-83ec-8b66-bc818a880146
 
 ## Testing
