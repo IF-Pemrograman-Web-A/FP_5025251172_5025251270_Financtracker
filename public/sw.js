@@ -1,35 +1,3 @@
-/**
- * Wallet Buddy - public/sw.js
- * Tugas 28 (Tim A, bonus) - Service worker PWA, branch bonus/pwa
- *
- * Tujuan: aplikasi bisa diinstal dan kerangka halaman tetap terbuka tanpa
- * internet. Yang disimpan HANYA berkas statis yang sama untuk semua orang:
- * index.html, JS/CSS/font hasil build Vite (folder assets/), favicon, ikon
- * dan manifest.
- *
- * Yang TIDAK PERNAH disentuh service worker ini (langsung ke jaringan):
- *   - semua API: URL yang memuat /api/ atau berakhiran .php
- *     (data akun, sesi, ringkasan, transaksi, dll.),
- *   - foto struk (/api/receipt.php) dan folder unggahan,
- *   - request selain GET, request Range, dan request ke origin lain
- *     (misalnya VITE_API_BASE_URL di domain lain).
- * Jadi tidak ada data pribadi atau foto yang tersimpan di cache perangkat.
- *
- * Strategi:
- *   - Navigasi (membuka/refresh halaman): jaringan dulu, supaya versi baru
- *     langsung terpakai; jika gagal/lebih dari 4 detik, pakai index.html dari cache.
- *   - assets/ (nama berkas ber-hash, tidak pernah berubah): cache dulu.
- *   - Berkas statis lain (favicon, ikon, manifest): cache dulu lalu diperbarui
- *     di belakang (stale-while-revalidate).
- *
- * Saat install, index.html diambil lalu semua JS/CSS yang dirujuknya, termasuk
- * font di dalam CSS (Bootstrap Icons), ikut disimpan. Jadi kerangka halaman
- * sudah bisa dibuka offline sejak kunjungan pertama. Setiap index.html baru
- * diterima, aset build lama yang tidak dirujuk lagi dihapus dari cache.
- *
- * Naikkan CACHE_VERSION jika strategi di file ini diubah.
- */
-
 const CACHE_VERSION = 'v2';
 const CACHE_PREFIX = 'wallet-buddy-shell-';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
