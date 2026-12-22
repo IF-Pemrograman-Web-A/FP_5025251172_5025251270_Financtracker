@@ -13,5 +13,4 @@ createRoot(document.getElementById('root')).render(
     </StrictMode>
 );
 
-// PWA (Tugas 28): hanya aktif di build produksi.
 registerSW();
