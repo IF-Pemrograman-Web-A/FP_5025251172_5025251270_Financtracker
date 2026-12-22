@@ -1,0 +1,1024 @@
+{
+  "info": {
+    "_postman_id": "92e86cd3-e49f-4ab7-a2fd-657a753dd9f1",
+    "name": "Wallet Buddy - Transaction API Testing",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60226517",
+    "_collection_link": "https://go.postman.co/collection/60226517-92e86cd3-e49f-4ab7-a2fd-657a753dd9f1?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Transaction Tests",
+      "item": [
+        {
+          "name": "01 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"demo1@financialtracker.test\",\r\n    \"password\": \"Demo123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/session.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Get Wallets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Data wallets berhasil diambil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Wallet tersedia\", function () {",
+                  "    pm.expect(data.wallets).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "const wallet = data.wallets.find(item => item.name === \"Cash\");",
+                  "",
+                  "pm.test(\"Wallet Cash ditemukan\", function () {",
+                  "    pm.expect(wallet).to.exist;",
+                  "});",
+                  "",
+                  "if (wallet) {",
+                  "    pm.collectionVariables.set(\"walletId\", wallet.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/wallets.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "wallets.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Get Categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Data categories berhasil diambil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Category tersedia\", function () {",
+                  "    pm.expect(data.categories).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "const category = data.categories.find(",
+                  "    item => item.kind === \"income\"",
+                  ");",
+                  "",
+                  "pm.test(\"Kategori Income ditemukan\", function () {",
+                  "    pm.expect(category).to.exist;",
+                  "});",
+                  "",
+                  "if (category) {",
+                  "    pm.collectionVariables.set(\"categoryId\", category.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Create Transaction",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(",
+                  "    \"testNote\",",
+                  "    \"Postman Test \" + Date.now()",
+                  ");",
+                  "",
+                  "pm.collectionVariables.set(",
+                  "    \"testDate\",",
+                  "    new Date().toISOString().slice(0, 10)",
+                  ");",
+                  "",
+                  "pm.collectionVariables.unset(\"transactionId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Transaksi berhasil dibuat\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response berupa JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "const transactionId =",
+                  "    data.id ??",
+                  "    data.transaction_id ??",
+                  "    data.transaction?.id;",
+                  "",
+                  "if (transactionId != null) {",
+                  "    pm.collectionVariables.set(",
+                  "        \"transactionId\",",
+                  "        transactionId",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"wallet_id\": {{walletId}},\r\n    \"category_id\": {{categoryId}},\r\n    \"kind\": \"income\",\r\n    \"amount\": 10000,\r\n    \"tx_date\": \"{{testDate}}\",\r\n    \"note\": \"{{testNote}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Get Transactions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Data transaksi berhasil diambil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "const transaction = data.transactions.find(",
+                  "    item => item.note === pm.collectionVariables.get(\"testNote\")",
+                  ");",
+                  "",
+                  "pm.test(\"Transaksi pengujian ditemukan\", function () {",
+                  "    pm.expect(transaction).to.exist;",
+                  "});",
+                  "",
+                  "pm.test(\"Nominal transaksi sesuai\", function () {",
+                  "    pm.expect(transaction).to.exist;",
+                  "    pm.expect(Number(transaction.amount)).to.equal(10000);",
+                  "});",
+                  "",
+                  "if (transaction) {",
+                  "    pm.collectionVariables.set(",
+                  "        \"transactionId\",",
+                  "        transaction.id",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Update Transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Transaksi berhasil diperbarui\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"wallet_id\": {{walletId}},\r\n    \"category_id\": {{categoryId}},\r\n    \"kind\": \"income\",\r\n    \"amount\": 15000,\r\n    \"tx_date\": \"{{testDate}}\",\r\n    \"note\": \"{{testNote}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php?id={{transactionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{transactionId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06.1 - Verify Updated Transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "",
+                  "const transaction = data.transactions.find(",
+                  "    item => Number(item.id) ===",
+                  "        Number(pm.collectionVariables.get(\"transactionId\"))",
+                  ");",
+                  "",
+                  "pm.test(\"Data transaksi berhasil diambil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Nominal berhasil diubah menjadi Rp15.000\", function () {",
+                  "    pm.expect(transaction).to.exist;",
+                  "    pm.expect(Number(transaction.amount)).to.equal(15000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Invalid Transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Nominal nol ditolak oleh API\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Response error berupa JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"wallet_id\": {{walletId}},\r\n    \"category_id\": {{categoryId}},\r\n    \"kind\": \"income\",\r\n    \"amount\": 0,\r\n    \"tx_date\": \"{{testDate}}\",\r\n    \"note\": \"{{testNote}} - invalid\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Delete Transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Transaksi berhasil dihapus\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php?id={{transactionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{transactionId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08.1 - Verify Deleted Transaction",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "",
+                  "const transaction = data.transactions.find(",
+                  "    item => Number(item.id) ===",
+                  "        Number(pm.collectionVariables.get(\"transactionId\"))",
+                  ");",
+                  "",
+                  "const invalidTransaction = data.transactions.find(",
+                  "    item => item.note ===",
+                  "        pm.collectionVariables.get(\"testNote\") + \" - invalid\"",
+                  ");",
+                  "",
+                  "pm.test(\"Data transaksi berhasil diambil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Transaksi yang dihapus tidak ditemukan\", function () {",
+                  "    pm.expect(transaction).to.be.undefined;",
+                  "});",
+                  "",
+                  "pm.test(\"Transaksi tidak valid tidak tersimpan\", function () {",
+                  "    pm.expect(invalidTransaction).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Account Tests",
+      "item": [
+        {
+          "name": "01 - Login Account 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"account1Id\");",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Login akun pertama berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(data.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Data pengguna diterima\", function () {",
+                  "    pm.expect(data.user).to.have.property(\"id\");",
+                  "    pm.expect(data.user).to.have.property(\"name\");",
+                  "    pm.expect(data.user).to.have.property(\"email\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 && data.user) {",
+                  "    pm.collectionVariables.set(\"account1Id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"demo1@financialtracker.test\",\r\n    \"password\": \"Demo123!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/session.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Get Active Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Session masih aktif\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(data.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Session sesuai dengan akun pertama\", function () {",
+                  "    const account1Id = pm.collectionVariables.get(\"account1Id\");",
+                  "",
+                  "    pm.expect(account1Id).to.exist;",
+                  "",
+                  "    pm.expect(String(data.user.id)).to.eql(",
+                  "        String(account1Id)",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/session.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Get Account 1 Transactions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"account1TxId\");",
+                  "pm.collectionVariables.unset(\"usedCategoryId\");",
+                  "pm.collectionVariables.unset(\"account1Transactions\");",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Transaksi akun pertama berhasil diambil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(data.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Akun pertama memiliki transaksi\", function () {",
+                  "    pm.expect(data.transactions).to.be.an(\"array\");",
+                  "    pm.expect(data.transactions.length).to.be.greaterThan(0);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 &&",
+                  "    Array.isArray(data.transactions) &&",
+                  "    data.transactions.length > 0) {",
+                  "",
+                  "    const transaction = data.transactions[0];",
+                  "",
+                  "    pm.collectionVariables.set(",
+                  "        \"account1TxId\",",
+                  "        transaction.id",
+                  "    );",
+                  "",
+                  "    pm.collectionVariables.set(",
+                  "        \"usedCategoryId\",",
+                  "        transaction.category_id",
+                  "    );",
+                  "",
+                  "    pm.collectionVariables.set(",
+                  "        \"account1Transactions\",",
+                  "        JSON.stringify(data.transactions)",
+                  "    );",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Verify Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Data saldo berhasil diambil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(data.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Total Balance sesuai jumlah saldo wallet\", function () {",
+                  "    const total = data.wallets.reduce(",
+                  "        (sum, wallet) => sum + Number(wallet.balance),",
+                  "        0",
+                  "    );",
+                  "",
+                  "    pm.expect(Number(data.total_balance)).to.eql(total);",
+                  "});",
+                  "",
+                  "pm.test(\"Saldo setiap wallet sesuai transaksi\", function () {",
+                  "    const transactions = JSON.parse(",
+                  "        pm.collectionVariables.get(\"account1Transactions\")",
+                  "    );",
+                  "",
+                  "    data.wallets.forEach(wallet => {",
+                  "        const walletTransactions = transactions.filter(",
+                  "            transaction =>",
+                  "                String(transaction.wallet_id) === String(wallet.id)",
+                  "        );",
+                  "",
+                  "        const balance = walletTransactions.reduce(",
+                  "            (total, transaction) => {",
+                  "                const amount = Number(transaction.amount);",
+                  "",
+                  "                return transaction.kind === \"income\"",
+                  "                    ? total + amount",
+                  "                    : total - amount;",
+                  "            },",
+                  "            Number(wallet.opening_balance)",
+                  "        );",
+                  "",
+                  "        pm.expect(Number(wallet.balance)).to.eql(balance);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/balance.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "balance.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Delete Used Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Kategori yang digunakan tidak dapat dihapus\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Pesan penolakan sesuai\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(",
+                  "        \"Category cannot be deleted because it is used in transactions.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories.php?id={{usedCategoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{usedCategoryId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Logout Account 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Logout akun pertama berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(data.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Pesan logout sesuai\", function () {",
+                  "    pm.expect(data.message).to.eql(\"Logout successful.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/session.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "07 - Verify Ended Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Session yang sudah berakhir ditolak\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Authentication diperlukan\", function () {",
+                  "    pm.expect(pm.response.text()).to.include(",
+                  "        \"Authentication required.\"",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/session.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Login Account 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"account2Id\");",
+                  "",
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Login akun kedua berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(data.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Akun kedua berbeda dengan akun pertama\", function () {",
+                  "    const account1Id = pm.collectionVariables.get(\"account1Id\");",
+                  "",
+                  "    pm.expect(account1Id).to.exist;",
+                  "",
+                  "    pm.expect(String(data.user.id)).to.not.eql(account1Id);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 && data.user) {",
+                  "    pm.collectionVariables.set(\"account2Id\", data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"demo2@financialtracker.test\",\r\n    \"password\": \"Demo456!\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/session.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session.php"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Verify Cross-Account Access",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Akun kedua tidak dapat mengakses transaksi akun pertama\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([403, 404]);",
+                  "});",
+                  "",
+                  "pm.test(\"Data transaksi akun pertama tidak dikirim\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data).to.not.have.property(\"transaction\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transactions.php?id={{account1TxId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transactions.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{account1TxId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Logout Account 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "",
+                  "pm.test(\"Logout akun pertama berhasil\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(data.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Pesan logout sesuai\", function () {",
+                  "    pm.expect(data.message).to.eql(\"Logout successful.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/session.php",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session.php"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "walletId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "testNote",
+      "value": ""
+    },
+    {
+      "key": "testDate",
+      "value": ""
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    },
+    {
+      "key": "account1TxId",
+      "value": ""
+    },
+    {
+      "key": "usedCategoryId",
+      "value": ""
+    },
+    {
+      "key": "account1Transactions",
+      "value": ""
+    },
+    {
+      "key": "account2Id",
+      "value": ""
+    },
+    {
+      "key": "account1Id",
+      "value": ""
+    }
+  ]
+}
