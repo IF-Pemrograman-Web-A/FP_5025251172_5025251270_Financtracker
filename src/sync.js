@@ -1,30 +1,3 @@
-/**
- * Wallet Buddy - src/sync.js
- * Tugas 30 (bonus) - Sinkronisasi antrean offline, branch bonus/sync
- *
- * Mengirim catatan dari queue.js ke server saat koneksi tersedia:
- *   1. Cek sesi server (GET /session.php). Hanya catatan milik akun sesi itu
- *      yang dikirim, jadi catatan akun lain di perangkat yang sama tidak
- *      pernah terkirim ke akun yang salah.
- *   2. POST /transactions.php dengan client_id catatan. Jika koneksi putus
- *      setelah server menyimpan, kiriman ulang dengan client_id yang sama
- *      dijawab dengan transaksi yang sudah ada (tidak dibuat dua kali).
- *   3. id transaksi disimpan di catatan (status 'tx_saved') sebelum foto
- *      diunggah. Jika unggah foto gagal, percobaan berikutnya hanya
- *      mengunggah foto. Unggah ulang foto mengganti foto lama, jadi tetap
- *      satu foto.
- *   4. Catatan dihapus dari antrean HANYA setelah transaksi (dan fotonya,
- *      jika ada) sukses tersimpan.
- *
- * Galat jaringan / 5xx / 408 / 429: berhenti, dicoba lagi nanti.
- * 401: berhenti sampai pengguna login lagi.
- * Galat data lain (misalnya dompet sudah dihapus, 422): catatan ditandai
- * 'failed' dengan pesannya; pengguna bisa mencoba lagi atau membuangnya.
- *
- * Pemakaian (Dashboard):
- *   useEffect(() => startAutoSync({ onSynced: () => refresh() }), [user.id]);
- *   requestSync();   // minta sinkronisasi sekarang (misalnya setelah menambah catatan)
- */
 import { apiRequest, ApiError } from './api.js';
 import {
     hasQueuedItems,
@@ -101,9 +74,6 @@ async function sendItem(item) {
 
 /**
  * Kirim semua catatan tertunda milik akun sesi saat ini.
- * @returns {Promise<{offline?: boolean, userId?: number, sent: number,
- *          failed: number, waiting: number}>}
- *          waiting = catatan yang masih akan dicoba lagi otomatis.
  */
 export function syncQueue() {
     if (running) return running;
