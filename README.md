@@ -114,7 +114,7 @@ FinancialTracker/
 
 ## Testing
 
-Pengujian API dilakukan menggunakan Postman. Collection tersedia pada `tests/collection.json`.
+Pengujian API dilakukan menggunakan Postman. Collection tersedia pada `tests/wallet-buddy.postman_collection.json`.
 
 Dokumentasi testing:
 - [Account Testing](docs/tests/accounts.md)
